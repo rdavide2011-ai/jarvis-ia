@@ -3,10 +3,28 @@ on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+permissions:
+  actions: write
+concurrency:
+  group: jarvis-loop
+  cancel-in-progress: false
 jobs:
-  ping:
+  loop:
     runs-on: ubuntu-latest
+    timeout-minutes: 355
     steps:
       - env:
           K: ${{ secrets.CRON_KEY }}
-        run: curl -fsS --retry 3 "https://jarvis-ia-rdavide2011-ais-projects.vercel.app/api/agenda?key=$K"
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          U="https://jarvis-ia-rdavide2011-ais-projects.vercel.app/api/agenda"
+          for i in $(seq 1 335); do
+            if [ $((i % 5)) -eq 1 ]; then
+              curl -sS --max-time 50 "$U?key=$K" || true
+            else
+              curl -sS --max-time 50 "$U?key=$K&m=1" || true
+            fi
+            echo
+            sleep 55
+          done
+          gh workflow run cron.yml --repo "$GITHUB_REPOSITORY" || true
