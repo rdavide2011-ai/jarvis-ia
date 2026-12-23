@@ -1,0 +1,12 @@
+name: agenda-notifiche
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          K: ${{ secrets.CRON_KEY }}
+        run: curl -fsS --retry 3 "https://jarvis-ia-rdavide2011-ais-projects.vercel.app/api/agenda?key=$K"
